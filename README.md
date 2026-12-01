@@ -2,7 +2,7 @@
 
 ## Disclaimer
 
-Most of this project, including the below portions of this README.md, were written with the assistance of Claude Code. Please keep this in mind as you explore the repository.
+The purpose of this project is for me to play around with Claude Code! Please keep this in mind as you explore the repository.
 
 ## Overview
 
