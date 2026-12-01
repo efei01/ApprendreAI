@@ -48,12 +48,19 @@ Short records of the non-trivial choices, so they can be revisited deliberately 
 **Alternative:** Only log failures.
 **Why not:** Logs are hard to aggregate. A table is directly queryable.
 
-### 7. If the database write fails, return an error
+### 7. If the database write fails, still return the result (changed in Milestone 2 prep)
 
-**Decision:** If the LLM succeeded but saving fails, respond `500` ("could not be saved") instead of returning the result anyway.
-**Why:** Every result shown to a user should be recorded. Silent gaps would bias later evaluation data, and fail-loud behavior surfaces database problems immediately.
-**Alternative:** Return the result and only log the database error. That's friendlier to the user but loses data silently.
-**Why not yet:** Revisit if the database becomes a reliability bottleneck, e.g. with a retry queue.
+**Decision:** If the LLM succeeded but saving fails, roll back, log an `ERROR` ("Model run NOT saved..."), and return the result with `200`.
+**Why:** The result is already paid for and correct. Failing the request throws it away and makes the user pay again on retry.
+**Trade-off:** `model_runs` can have gaps that nothing in the table reveals, so the `ERROR` log line is the only record. Watch for it.
+**Previous choice:** Respond `500`. That kept the table complete but discarded good results.
+**Later:** A retry queue or outbox would remove the gaps if the database ever becomes unreliable.
+
+### 7b. Failed runs keep billed token counts
+
+**Decision:** When OpenAI answers but the answer is unusable (no parsed output: a refusal or an incomplete response), the token counts travel on the exception and are stored on the failed row, along with `estimated_cost`.
+**Why:** Those calls are billed. Leaving their tokens `NULL` would make cost totals undercount exactly the runs a worse prompt produces more of.
+**Limit:** When the SDK itself raises a schema `ValidationError`, it never hands us the response, so tokens stay `NULL` for that case.
 
 ### 8. Cost estimation is opt-in via configuration
 
@@ -76,9 +83,16 @@ Short records of the non-trivial choices, so they can be revisited deliberately 
 **Alternative:** Run `next dev` in the container with hot reload.
 **Why not yet:** It's convenient for UI work, but less production-like. For heavy frontend iteration, you can install Node locally and run `npm run dev` against the Dockerized backend.
 
+### 10b. Prompts are injectable objects with a content hash
+
+**Decision:** A prompt is a `Prompt(version, instructions, user_template)` object (`app/prompts/prompt.py`) passed into `FrenchAnalysisLLM`. The service stores `llm.prompt.version` and `llm.prompt.hash` (SHA-256 of the prompt text) on every row, successful or failed. The web app uses `CURRENT_PROMPT`.
+**Why:** Evaluation needs to run v1 and v2 side by side in one script (`FrenchAnalysisLLM(client, model, FRENCH_ANALYSIS_V2)`) through the same `analyze_passage()`. The hash catches a prompt edited in place without a version bump. Python's built-in `hash()` can't be used because it is randomized per process.
+**Alternative:** Module constants imported directly by the service.
+**Why not:** They hard-wire one version into the code path.
+
 ### 11. Unit tests use SQLite and a fake LLM
 
 **Decision:** Tests replace `get_db` with an in-memory SQLite session and `get_llm_service` with a `FakeLLM`, using FastAPI's `dependency_overrides`.
 **Why:** The tests are fast (under a second), free, need no Docker, and still exercise real routing, validation, ORM inserts and error handling. The `analysis` column is `JSON` with a `JSONB` variant on PostgreSQL, so the same model works on both.
 **Alternative:** Run tests against a real PostgreSQL (e.g. a test database in Compose, or testcontainers).
-**Why not yet:** It's more setup than Milestone 1 warrants. A PostgreSQL integration test is the first thing to add when the schema grows.
+**Gap, now covered by an opt-in test:** SQLite doesn't enforce `String(n)` lengths or JSONB behavior, and can't detect migration drift. `tests/test_e2e.py` (`pytest -m e2e`) runs against the real Docker stack for those, at the cost of one real OpenAI call.

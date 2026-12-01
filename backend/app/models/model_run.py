@@ -26,6 +26,8 @@ class ModelRun(Base):
     input_text: Mapped[str] = mapped_column(Text)
     model_name: Mapped[str] = mapped_column(String(100))
     prompt_version: Mapped[str] = mapped_column(String(50), index=True)
+    # SHA-256 hex of the prompt text (see app/prompts/prompt.py). Null for rows created before it existed.
+    prompt_hash: Mapped[str | None] = mapped_column(String(64))
 
     # Null when the run failed.
     translation: Mapped[str | None] = mapped_column(Text)

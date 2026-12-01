@@ -7,7 +7,7 @@ from app.api.dependencies import get_llm_service
 from app.core.config import Settings, get_settings
 from app.db.session import get_db
 from app.schemas.analysis import AnalysisResult, AnalyzeRequest
-from app.services.analysis_service import DatabaseWriteError, analyze_passage
+from app.services.analysis_service import analyze_passage
 from app.services.llm_service import FrenchAnalysisLLM, LLMOutputValidationError, LLMProviderError
 
 router = APIRouter(prefix="/api/v1", tags=["analysis"])
@@ -35,9 +35,4 @@ def analyze(
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY,
             detail="The translation service returned an invalid response. Please try again.",
-        )
-    except DatabaseWriteError:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="The analysis could not be saved. Please try again.",
         )

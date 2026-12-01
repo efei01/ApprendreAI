@@ -59,7 +59,7 @@ A step-by-step walkthrough is in [docs/architecture.md](docs/architecture.md), a
 │   │   ├── db/                      # base.py (ORM base), session.py (engine + per-request session)
 │   │   ├── models/model_run.py      # SQLAlchemy model for the model_runs table
 │   │   ├── schemas/analysis.py      # Pydantic request + structured-output schemas
-│   │   ├── prompts/french_analysis.py  # versioned prompt (french_analysis_v1)
+│   │   ├── prompts/                 # prompt.py (Prompt class + hash), french_analysis.py (v1)
 │   │   └── services/
 │   │       ├── analysis_service.py  # orchestration: call LLM -> save run -> return result
 │   │       ├── llm_service.py       # the only module that talks to OpenAI
@@ -187,7 +187,8 @@ Errors (all return `{"detail": ...}`):
 |---|---|
 | `422` | Empty, whitespace-only, missing, or over-2000-character `text` |
 | `502` | OpenAI call failed (network, auth, rate limit) or returned invalid structured output |
-| `500` | Analysis succeeded but could not be saved to the database |
+
+If the analysis succeeds but the database write fails, the result is still returned (`200`), and the backend logs an `ERROR` line containing "Model run NOT saved". That row is missing from `model_runs`.
 
 ### `GET /health`
 
@@ -204,10 +205,11 @@ One table, `model_runs`, gets one row per LLM call, **including failed calls** (
 | `input_text` | text | the user's English passage |
 | `model_name` | varchar | value of `OPENAI_MODEL` |
 | `prompt_version` | varchar | e.g. `french_analysis_v1`; indexed |
+| `prompt_hash` | varchar(64), nullable | SHA-256 of the prompt text; detects a prompt edited without a version bump. Null on rows created before migration 0002 |
 | `translation` | text, nullable | null when the run failed |
 | `analysis` | jsonb, nullable | the full validated result (translation + grammar + vocabulary) |
 | `latency_ms` | integer | wall-clock time of the LLM call |
-| `input_tokens` / `output_tokens` | integer, nullable | as reported by OpenAI; null if unavailable |
+| `input_tokens` / `output_tokens` | integer, nullable | as reported by OpenAI, also on failed runs that were billed; null if unavailable |
 | `estimated_cost` | numeric(12,6), nullable | USD; null unless prices are configured |
 | `success` | boolean | |
 | `error_type` | varchar, nullable | `llm_provider_error` or `llm_invalid_output` |
@@ -238,15 +240,30 @@ source .venv/bin/activate   # after the one-time setup shown above
 pytest -v
 ```
 
-The suite (34 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
+The default suite (41 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
 
 - `test_health.py`: `/health` OK and database-unreachable cases
 - `test_schemas.py`: valid analysis passes; malformed analysis (missing fields, bad CEFR level, wrong types, extra fields, truncated JSON) fails; request validation
-- `test_analyze.py`: endpoint with a fake LLM covers success and DB row contents, empty/too-long input, LLM failure, invalid LLM output, DB write failure
+- `test_analyze.py`: endpoint with a fake LLM covers success and DB row contents, empty/too-long input, LLM failure, invalid LLM output, tokens/cost on billed failures, DB write failure (result still returned)
 - `test_llm_service.py`: the OpenAI wrapper against a mocked client (parsing, usage, refusals, schema errors, API errors)
+- `test_prompt.py`: prompt formatting and hash behavior
 - `test_pricing.py`, `test_config.py`: cost estimate and settings parsing
 
-Tests use in-memory SQLite instead of PostgreSQL to stay fast and dependency-free. **Not yet covered:** a PostgreSQL integration test (JSONB specifics, migrations against a real database), frontend tests, and a live-LLM smoke test. Those are good candidates for a later milestone.
+Tests use in-memory SQLite instead of PostgreSQL to stay fast and dependency-free.
+
+### Opt-in end-to-end test (real Postgres + real OpenAI)
+
+`tests/test_e2e.py` is marked `e2e` and skipped by default. It checks the running stack's health, that the Alembic migrations match the models in the real Postgres, and makes **one real, billed** request to `/api/v1/analyze`. Then it confirms the stored row: success, prompt version and hash, tokens, and JSONB equal to the response.
+
+```bash
+docker compose up --build -d
+cd backend
+E2E_DATABASE_URL=postgresql+psycopg://<POSTGRES_USER>:<POSTGRES_PASSWORD>@localhost:5432/<POSTGRES_DB> pytest -m e2e -v
+```
+
+The OpenAI key is not needed in your shell: the backend container already has it from `.env`. pytest does not read `.env`, which is why the database URL is passed explicitly.
+
+**Not yet covered:** frontend tests.
 
 ## Future milestones (not implemented)
 

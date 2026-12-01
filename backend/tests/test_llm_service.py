@@ -8,7 +8,7 @@ import openai
 import pytest
 from pydantic import ValidationError
 
-from app.prompts.french_analysis import SYSTEM_INSTRUCTIONS
+from app.prompts.french_analysis import FRENCH_ANALYSIS_V1
 from app.schemas.analysis import AnalysisResult
 from app.services.llm_service import FrenchAnalysisLLM, LLMOutputValidationError, LLMProviderError
 from tests.conftest import VALID_ANALYSIS
@@ -18,7 +18,7 @@ def _llm_returning(response=None, error: Exception | None = None) -> FrenchAnaly
     client = MagicMock()
     client.responses.parse.return_value = response
     client.responses.parse.side_effect = error
-    return FrenchAnalysisLLM(client=client, model_name="test-model")
+    return FrenchAnalysisLLM(client=client, model_name="test-model", prompt=FRENCH_ANALYSIS_V1)
 
 
 def test_returns_parsed_result_and_usage() -> None:
@@ -35,7 +35,7 @@ def test_returns_parsed_result_and_usage() -> None:
     assert (analysis.input_tokens, analysis.output_tokens) == (150, 90)
     call = llm._client.responses.parse.call_args.kwargs
     assert call["model"] == "test-model"
-    assert call["instructions"] == SYSTEM_INSTRUCTIONS
+    assert call["instructions"] == FRENCH_ANALYSIS_V1.instructions
     assert call["text_format"] is AnalysisResult
     assert "I started learning French last month." in call["input"]
 
@@ -51,6 +51,15 @@ def test_no_parsed_output_raises_validation_error() -> None:
     response = SimpleNamespace(output_parsed=None, usage=None, status="completed")
     with pytest.raises(LLMOutputValidationError):
         _llm_returning(response).analyze("Hello.")
+
+
+def test_no_parsed_output_keeps_billed_usage_on_the_error() -> None:
+    response = SimpleNamespace(
+        output_parsed=None, usage=SimpleNamespace(input_tokens=200, output_tokens=15), status="incomplete"
+    )
+    with pytest.raises(LLMOutputValidationError) as error:
+        _llm_returning(response).analyze("Hello.")
+    assert (error.value.input_tokens, error.value.output_tokens) == (200, 15)
 
 
 def test_schema_mismatch_raises_validation_error() -> None:

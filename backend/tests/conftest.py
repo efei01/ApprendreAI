@@ -24,6 +24,7 @@ from app.api.dependencies import get_llm_service  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
+from app.prompts.french_analysis import FRENCH_ANALYSIS_V1  # noqa: E402
 from app.schemas.analysis import AnalysisResult  # noqa: E402
 from app.services.llm_service import LLMAnalysis, LLMServiceError  # noqa: E402
 
@@ -47,6 +48,7 @@ class FakeLLM:
     """Stands in for FrenchAnalysisLLM. Returns `VALID_ANALYSIS` or raises `error`."""
 
     model_name = "fake-model"
+    prompt = FRENCH_ANALYSIS_V1
 
     def __init__(self, error: LLMServiceError | None = None) -> None:
         self.error = error

@@ -37,16 +37,16 @@ The three boxes you run yourself (frontend, backend, db) are separate **Docker c
 
 6. **The service calls the LLM.** The route calls `analyze_passage(...)` in `backend/app/services/analysis_service.py`. It starts a timer and calls `llm.analyze(text)` in `backend/app/services/llm_service.py`, which makes the actual call:
    ```python
-   client.responses.parse(model=..., instructions=SYSTEM_INSTRUCTIONS,
-                          input=build_user_input(text), text_format=AnalysisResult)
+   client.responses.parse(model=..., instructions=self.prompt.instructions,
+                          input=self.prompt.build_user_input(text), text_format=AnalysisResult)
    ```
-   The prompt comes from `backend/app/prompts/french_analysis.py` (version `french_analysis_v1`). `text_format=AnalysisResult` makes the SDK send our Pydantic model to OpenAI as a **strict JSON schema** (Structured Outputs), so the model has to reply with JSON of exactly that shape.
+   The prompt is a `Prompt` object (`backend/app/prompts/prompt.py`) handed to `FrenchAnalysisLLM` in `dependencies.py`. The app uses `CURRENT_PROMPT` from `backend/app/prompts/french_analysis.py`, currently `french_analysis_v1`. `text_format=AnalysisResult` makes the SDK send our Pydantic model to OpenAI as a **strict JSON schema** (Structured Outputs), so the model has to reply with JSON of exactly that shape.
 
 7. **Pydantic validates the LLM response.** The SDK parses the reply into an `AnalysisResult`, running all the same checks (required fields, `level` must be A1–C2, no extra fields). If parsing fails, or the model refused (no parsed output), `llm_service.py` raises `LLMOutputValidationError`. If the HTTP call itself fails (bad key, timeout, rate limit), it raises `LLMProviderError`.
 
-8. **SQLAlchemy inserts a model run.** Back in `analysis_service.py`, a `ModelRun` object (`backend/app/models/model_run.py`) is built with the input, model name, prompt version, translation, full JSON result, latency and token counts. `db.add(run); db.commit()` turns it into an `INSERT INTO model_runs ...`. On failure, a row with `success=False` and the `error_type` is saved instead, and the error is re-raised.
+8. **SQLAlchemy inserts a model run.** Back in `analysis_service.py`, a `ModelRun` object (`backend/app/models/model_run.py`) is built with the input, model name, prompt version and hash, translation, full JSON result, latency and token counts. `db.add(run); db.commit()` turns it into an `INSERT INTO model_runs ...`. If the LLM call failed, a row with `success=False`, the `error_type` and any billed tokens is saved instead, and the error is re-raised. If the *insert* fails, the session is rolled back, an `ERROR` is logged, and the result is still returned, because it has already been paid for.
 
-9. **FastAPI serializes the response.** The route returns the `AnalysisResult`. Because of `response_model=AnalysisResult`, FastAPI converts it to JSON. Our own exceptions are caught in the route and turned into safe messages (`502`/`500` with a `detail` string), never stack traces.
+9. **FastAPI serializes the response.** The route returns the `AnalysisResult`. Because of `response_model=AnalysisResult`, FastAPI converts it to JSON. Our own exceptions are caught in the route and turned into safe messages (`502` with a `detail` string), never stack traces.
 
 10. **The browser renders results.** `analyzePassage` returns the parsed JSON, and `handleSubmit` stores it with `setResult(...)`. React re-renders, and `AnalysisResultView` (`frontend/src/components/AnalysisResultView.tsx`) displays the translation, grammar cards and vocabulary table. On error, the message is shown in a red box. If the backend is unreachable, `fetch` throws and the user sees "Could not reach the server".
 

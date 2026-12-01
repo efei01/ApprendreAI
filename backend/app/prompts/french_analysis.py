@@ -1,13 +1,16 @@
-"""Prompt for the English -> French analysis task.
+"""Prompts for the English -> French analysis task.
 
-Versioning rule: never edit a released prompt in place. Copy it, change the
-copy, and bump PROMPT_VERSION (e.g. french_analysis_v2). Every database row
-records which version produced it, so versions can be compared later.
+Versioning rule: never edit a released prompt in place. Add a new Prompt
+(e.g. FRENCH_ANALYSIS_V2 with version "french_analysis_v2") and point
+CURRENT_PROMPT at it. Every database row records the version and a hash of
+the prompt text, so versions can be compared later.
 """
 
-PROMPT_VERSION = "french_analysis_v1"
+from app.prompts.prompt import Prompt
 
-SYSTEM_INSTRUCTIONS = """\
+FRENCH_ANALYSIS_V1 = Prompt(
+    version="french_analysis_v1",
+    instructions="""\
 You are a patient French tutor helping an English-speaking learner at the A1-B1 level.
 
 The user will send an English passage. Do the following:
@@ -25,9 +28,10 @@ The user will send an English passage. Do the following:
 
 Only describe phrases that actually appear in your translation.
 Respond using the required structured format.
-"""
+""",
+    # The triple quotes clearly separate the learner's text from the instructions.
+    user_template='English passage:\n"""\n{english_text}\n"""',
+)
 
-
-def build_user_input(english_text: str) -> str:
-    """Wrap the learner's text so it is clearly separated from the instructions."""
-    return f"English passage:\n\"\"\"\n{english_text}\n\"\"\""
+# The prompt the web app uses.
+CURRENT_PROMPT = FRENCH_ANALYSIS_V1
