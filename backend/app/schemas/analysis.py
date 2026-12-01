@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+# Mirrored in frontend/src/lib/limits.ts; tests/test_limits_sync.py checks they match.
 MAX_INPUT_CHARS = 2000
 
 CEFRLevel = Literal["A1", "A2", "B1", "B2", "C1", "C2"]

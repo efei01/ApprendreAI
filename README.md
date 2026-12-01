@@ -73,6 +73,7 @@ A step-by-step walkthrough is in [docs/architecture.md](docs/architecture.md), a
 │   ├── src/components/AnalysisResultView.tsx  # renders translation/grammar/vocabulary
 │   ├── src/lib/api.ts               # fetch call to the backend + error messages
 │   ├── src/lib/types.ts             # TypeScript mirror of the backend schema
+│   ├── src/lib/limits.ts            # input length limit (kept equal to the backend's by a test)
 │   └── Dockerfile
 ├── docs/                            # architecture.md, decisions.md
 ├── docker-compose.yml
@@ -240,13 +241,14 @@ source .venv/bin/activate   # after the one-time setup shown above
 pytest -v
 ```
 
-The default suite (41 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
+The default suite (42 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
 
 - `test_health.py`: `/health` OK and database-unreachable cases
 - `test_schemas.py`: valid analysis passes; malformed analysis (missing fields, bad CEFR level, wrong types, extra fields, truncated JSON) fails; request validation
 - `test_analyze.py`: endpoint with a fake LLM covers success and DB row contents, empty/too-long input, LLM failure, invalid LLM output, tokens/cost on billed failures, DB write failure (result still returned)
 - `test_llm_service.py`: the OpenAI wrapper against a mocked client (parsing, usage, refusals, schema errors, API errors)
 - `test_prompt.py`: prompt formatting and hash behavior
+- `test_limits_sync.py`: the frontend's `MAX_INPUT_CHARS` (`frontend/src/lib/limits.ts`) equals the backend's
 - `test_pricing.py`, `test_config.py`: cost estimate and settings parsing
 
 Tests use in-memory SQLite instead of PostgreSQL to stay fast and dependency-free.

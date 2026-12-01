@@ -5,11 +5,8 @@ import { useState, type FormEvent } from "react";
 
 import { AnalysisResultView } from "@/components/AnalysisResultView";
 import { analyzePassage, ApiError } from "@/lib/api";
+import { MAX_INPUT_CHARS } from "@/lib/limits";
 import type { AnalysisResult } from "@/lib/types";
-
-// Keep in sync with MAX_INPUT_CHARS in backend/app/schemas/analysis.py.
-// The backend enforces the limit; this just gives faster feedback.
-const MAX_CHARS = 2000;
 
 export default function HomePage() {
   const [text, setText] = useState("");
@@ -47,7 +44,7 @@ export default function HomePage() {
         <textarea
           id="passage"
           rows={5}
-          maxLength={MAX_CHARS}
+          maxLength={MAX_INPUT_CHARS}
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder="I recently started learning French because I hope to visit France next summer."
@@ -55,7 +52,7 @@ export default function HomePage() {
         />
         <div className="form-footer">
           <span className="muted">
-            {text.length}/{MAX_CHARS}
+            {text.length}/{MAX_INPUT_CHARS}
           </span>
           <button type="submit" disabled={isLoading}>
             {isLoading ? "Analyzing…" : "Analyze"}
