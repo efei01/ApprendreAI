@@ -25,7 +25,7 @@ After your first few real analyses, check the cost per request in OpenAI's usage
 ## 1. Create the project
 
 1. Make sure the latest code is pushed to `main` on GitHub (`efei01/ApprendreAI`).
-2. Sign in to [railway.com](https://railway.com) with GitHub. Pick a plan: **Hobby** ($5/month, which includes $5 of usage) is the sensible choice. The Free plan is aimed at apps that sleep when idle, and a sleeping site makes a bad first impression. (Prices from Railway's docs, December 2026.)
+2. Sign in to [railway.com](https://railway.com) with GitHub. Pick a plan: **Hobby** ($5/month, which includes $5 of usage) is the sensible choice. The Free plan is aimed at apps that sleep when idle, so the first visit after a quiet period can be slow or fail. (Prices from Railway's docs, December 2026.)
 3. **New Project → Deploy from GitHub repo →** `efei01/ApprendreAI`. Allow Railway's GitHub app to access the repo when asked. This creates the first service, which will become the backend.
 
 ## 2. Add PostgreSQL
