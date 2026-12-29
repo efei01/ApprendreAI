@@ -2,7 +2,9 @@
 
 ## Live demo
 
-**Coming soon:** a public link on Railway. Deployment steps are in [docs/deployment.md](docs/deployment.md).
+[https://frontend-production-22bfc4a7.up.railway.app/](https://frontend-production-22bfc4a7.up.railway.app/).
+
+Deployment steps are in [docs/deployment.md](docs/deployment.md).
 
 ## Overview
 
