@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_llm_service
+from app.api.usage_limits import enforce_usage_limits
 from app.core.config import Settings, get_settings
 from app.db.session import get_db
 from app.schemas.analysis import AnalysisResult, AnalyzeRequest
@@ -15,7 +16,7 @@ router = APIRouter(prefix="/api/v1", tags=["analysis"])
 
 # A plain `def` (not `async def`): FastAPI runs it in a worker thread, so the
 # blocking OpenAI and database calls don't freeze other requests.
-@router.post("/analyze", response_model=AnalysisResult)
+@router.post("/analyze", response_model=AnalysisResult, dependencies=[Depends(enforce_usage_limits)])
 def analyze(
     request: AnalyzeRequest,
     llm: Annotated[FrenchAnalysisLLM, Depends(get_llm_service)],

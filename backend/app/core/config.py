@@ -9,8 +9,10 @@ instead of failing later in the middle of a request.
 from decimal import Decimal
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.db.url import to_sqlalchemy_url
 
 
 class Settings(BaseSettings):
@@ -29,10 +31,19 @@ class Settings(BaseSettings):
 
     database_url: str
 
+    # Abuse protection for the public demo (see app/api/usage_limits.py).
+    rate_limit_per_minute: int = 10  # per client IP
+    daily_analysis_limit: int = 300  # all users together, per UTC day
+
     # Comma-separated list, e.g. "http://localhost:3000,http://127.0.0.1:3000"
     backend_cors_origins: str = "http://localhost:3000"
 
     log_level: str = "INFO"
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg_driver(cls, value: str) -> str:
+        return to_sqlalchemy_url(value)
 
     @property
     def cors_origins(self) -> list[str]:

@@ -32,6 +32,7 @@ The three boxes you run yourself (frontend, backend, db) are separate **Docker c
    - `get_llm_service` (`backend/app/api/dependencies.py`) returns the shared `FrenchAnalysisLLM` object
    - `get_db` (`backend/app/db/session.py`) opens a database session for this request
    - `get_settings` (`backend/app/core/config.py`) returns configuration
+   - `enforce_usage_limits` (`backend/app/api/usage_limits.py`) rejects the request with `429` if this IP sent too many requests in the last minute or the site hit its daily limit. That happens before any money is spent on OpenAI.
 
 5. **Pydantic validates the request.** The parameter `request: AnalyzeRequest` tells FastAPI to parse the JSON body into `AnalyzeRequest` (`backend/app/schemas/analysis.py`). The text is trimmed and must be 1–2000 characters. If not, FastAPI replies `422` automatically and our function never runs (so no LLM cost).
 

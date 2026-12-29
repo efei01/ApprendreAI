@@ -59,6 +59,10 @@ export default function HomePage() {
           </button>
         </div>
       </form>
+      <p className="notice">
+        This is a demo. Passages you submit are stored to help improve the app, so please don&apos;t
+        include personal information.
+      </p>
 
       {isLoading && <p className="status">Analyzing your passage. This usually takes a few seconds…</p>}
       {error && (

@@ -144,3 +144,9 @@ td {
   padding: 8px;
   border-bottom: 1px solid var(--border);
 }
+
+.notice {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 4px;
+}

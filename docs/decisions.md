@@ -90,6 +90,15 @@ Short records of the non-trivial choices, so they can be revisited deliberately 
 **Alternative:** Module constants imported directly by the service.
 **Why not:** They hard-wire one version into the code path.
 
+### 10c. Public demo on Railway, protected by in-app usage limits
+
+**Decision:** Host the three containers on Railway (frontend, backend, managed Postgres), deploying the existing Dockerfiles from GitHub. Protect the OpenAI bill with three layers: an OpenAI project budget limit, a global `DAILY_ANALYSIS_LIMIT` counted from `model_runs`, and an in-memory per-IP `RATE_LIMIT_PER_MINUTE`.
+**Why:** The goal is a link interviewers can open. Railway runs Dockerfiles as-is, so local and deployed setups stay nearly identical. The daily cap reuses the existing table, so it needs no new infrastructure, and it bounds the worst-case cost however many IPs a visitor uses. The visitor's IP comes from Railway's `X-Real-IP` header.
+**Alternative:** A Redis-backed limiter (e.g. slowapi with Redis), or putting the site behind a login.
+**Why not yet:** With a single backend instance, in-memory counting is correct. Redis only becomes necessary with several replicas. A login would stop interviewers from just clicking the link.
+**Caveats:** The per-IP counters reset when the backend restarts. Requests that fail validation also count toward the per-IP limit, which is harmless.
+**Migrations:** These still run in `start.sh` on each deploy rather than in Railway's pre-deploy command, so local and deployed startup are identical. That's fine with one replica.
+
 ### 11. Unit tests use SQLite and a fake LLM
 
 **Decision:** Tests replace `get_db` with an in-memory SQLite session and `get_llm_service` with a `FakeLLM`, using FastAPI's `dependency_overrides`.

@@ -115,6 +115,7 @@ def test_analyze_database_write_failure_still_returns_result(
     client: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
     broken_session = MagicMock()
+    broken_session.scalar.return_value = 0  # runs today, for the daily-limit check
     broken_session.commit.side_effect = OperationalError("INSERT", {}, Exception("disk full"))
     app.dependency_overrides[get_db] = lambda: broken_session
 

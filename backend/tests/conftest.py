@@ -21,12 +21,14 @@ from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app.api.dependencies import get_llm_service  # noqa: E402
+from app.api.usage_limits import get_ip_rate_limiter  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.prompts.french_analysis import FRENCH_ANALYSIS_V1  # noqa: E402
 from app.schemas.analysis import AnalysisResult  # noqa: E402
 from app.services.llm_service import LLMAnalysis, LLMServiceError  # noqa: E402
+from app.services.rate_limit import SlidingWindowRateLimiter  # noqa: E402
 
 VALID_ANALYSIS = {
     "translation": "J'ai commencé à apprendre le français le mois dernier.",
@@ -85,6 +87,9 @@ def fake_llm() -> FakeLLM:
 def client(db_session: Session, fake_llm: FakeLLM) -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = lambda: db_session
     app.dependency_overrides[get_llm_service] = lambda: fake_llm
+    # A fresh limiter per test, so requests from earlier tests don't count against this one.
+    fresh_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
+    app.dependency_overrides[get_ip_rate_limiter] = lambda: fresh_limiter
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

@@ -26,3 +26,13 @@ def test_cors_origins_are_split_and_trimmed(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_api_key_is_hidden_in_repr() -> None:
     assert "test-key-not-real" not in repr(Settings())
+
+
+@pytest.mark.parametrize(
+    "given",
+    ["postgresql://u:p@host:5432/db", "postgres://u:p@host:5432/db", "postgresql+psycopg://u:p@host:5432/db"],
+)
+def test_database_url_is_switched_to_psycopg_driver(monkeypatch: pytest.MonkeyPatch, given: str) -> None:
+    # Railway-style URLs have no driver suffix; we only have psycopg (v3) installed.
+    monkeypatch.setenv("DATABASE_URL", given)
+    assert Settings().database_url == "postgresql+psycopg://u:p@host:5432/db"

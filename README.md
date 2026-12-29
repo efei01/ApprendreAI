@@ -4,6 +4,10 @@
 
 The purpose of this project is for me to play around with Claude Code! Please keep this in mind as you explore the repository.
 
+## Live demo
+
+**Coming soon:** a public link on Railway. Deployment steps are in [docs/deployment.md](docs/deployment.md).
+
 ## Overview
 
 ApprendreAI is an AI-assisted French learning tool. You type an English passage and get back a natural French translation, the grammar concepts used in that translation (explained for an A1–B1 learner), and useful vocabulary. Every item is tagged with an approximate CEFR level.
@@ -27,7 +31,7 @@ flowchart TD
 
 The browser downloads the page from the Next.js server, then calls the FastAPI backend **directly** (allowed via CORS). Only the backend knows the OpenAI API key.
 
-A step-by-step walkthrough is in [docs/architecture.md](docs/architecture.md), and the reasoning behind design choices is in [docs/decisions.md](docs/decisions.md).
+A step-by-step walkthrough is in [docs/architecture.md](docs/architecture.md), the reasoning behind design choices is in [docs/decisions.md](docs/decisions.md), and hosting it publicly on Railway is covered in [docs/deployment.md](docs/deployment.md).
 
 ## Technology stack
 
@@ -75,7 +79,7 @@ A step-by-step walkthrough is in [docs/architecture.md](docs/architecture.md), a
 │   ├── src/lib/types.ts             # TypeScript mirror of the backend schema
 │   ├── src/lib/limits.ts            # input length limit (kept equal to the backend's by a test)
 │   └── Dockerfile
-├── docs/                            # architecture.md, decisions.md
+├── docs/                            # architecture.md, decisions.md, deployment.md
 ├── docker-compose.yml
 └── .env.example
 ```
@@ -139,6 +143,8 @@ All variables live in a single `.env` file at the repo root. `docker-compose.yml
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | db, backend | password: yes (local only) | Create the database. Compose builds the backend's `DATABASE_URL` from them |
 | `DATABASE_URL` | backend | yes | Set automatically by Compose (`postgresql+psycopg://...@db:5432/...`); set it yourself only when running the backend outside Docker |
 | `BACKEND_CORS_ORIGINS` | backend | no | Comma-separated browser origins allowed to call the API (default `http://localhost:3000`) |
+| `RATE_LIMIT_PER_MINUTE` | backend | no | Max `/analyze` requests per client IP per minute (default `10`) |
+| `DAILY_ANALYSIS_LIMIT` | backend | no | Max model runs per UTC day, all visitors combined (default `300`). Caps the worst-case OpenAI spend |
 | `NEXT_PUBLIC_API_BASE_URL` | frontend (build time) | **never** | URL the *browser* uses to reach the backend (default `http://localhost:8000`) |
 
 **Why `NEXT_PUBLIC_` variables must never hold secrets:** Next.js copies any variable starting with `NEXT_PUBLIC_` into the JavaScript bundle that is sent to every visitor's browser. Anyone can read it with "View source". That's fine for a URL and catastrophic for an API key. That is why the OpenAI key lives only in the backend container, and the browser talks to our backend rather than to OpenAI. Note that `NEXT_PUBLIC_` values are baked in at build time, so after changing one, rebuild with `docker compose up --build`.
@@ -187,6 +193,7 @@ Errors (all return `{"detail": ...}`):
 | Status | When |
 |---|---|
 | `422` | Empty, whitespace-only, missing, or over-2000-character `text` |
+| `429` | Too many requests from this IP in the last minute, or the daily limit for the whole site is reached. The OpenAI call is not made |
 | `502` | OpenAI call failed (network, auth, rate limit) or returned invalid structured output |
 
 If the analysis succeeds but the database write fails, the result is still returned (`200`), and the backend logs an `ERROR` line containing "Model run NOT saved". That row is missing from `model_runs`.
@@ -241,7 +248,7 @@ source .venv/bin/activate   # after the one-time setup shown above
 pytest -v
 ```
 
-The default suite (42 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
+The default suite (49 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
 
 - `test_health.py`: `/health` OK and database-unreachable cases
 - `test_schemas.py`: valid analysis passes; malformed analysis (missing fields, bad CEFR level, wrong types, extra fields, truncated JSON) fails; request validation
@@ -249,6 +256,7 @@ The default suite (42 tests) runs in under a second, needs no Docker, and **neve
 - `test_llm_service.py`: the OpenAI wrapper against a mocked client (parsing, usage, refusals, schema errors, API errors)
 - `test_prompt.py`: prompt formatting and hash behavior
 - `test_limits_sync.py`: the frontend's `MAX_INPUT_CHARS` (`frontend/src/lib/limits.ts`) equals the backend's
+- `test_usage_limits.py`: per-IP rate limiter (incl. `X-Real-IP`), daily cap, 429 responses that never reach the LLM
 - `test_pricing.py`, `test_config.py`: cost estimate and settings parsing
 
 Tests use in-memory SQLite instead of PostgreSQL to stay fast and dependency-free.
@@ -275,4 +283,4 @@ The OpenAI key is not needed in your shell: the backend container already has it
 - **Personalization:** user profiles, learning history, tailored exercises
 - **Agentic workflows:** tool-using tutors
 - **Analytics pipelines:** dbt / warehouse models over the interaction data
-- **Cloud deployment and monitoring**
+- **Monitoring:** error tracking and alerts for the deployed site

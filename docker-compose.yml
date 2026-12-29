@@ -34,6 +34,8 @@ services:
       # "db" is the service name above; Docker's internal DNS resolves it to the container.
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3000}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-10}
+      DAILY_ANALYSIS_LIMIT: ${DAILY_ANALYSIS_LIMIT:-300}
     ports:
       # 127.0.0.1: without it, Docker publishes on every network interface, so anyone
       # on the same Wi-Fi could call /analyze and spend OpenAI credits.
