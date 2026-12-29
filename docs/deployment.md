@@ -45,6 +45,7 @@ Open the service created in step 1 (rename it **`backend`** in its Settings).
 | `OPENAI_API_KEY` | the demo project's key from step 0 |
 | `OPENAI_MODEL` | e.g. `gpt-5-mini` |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (a reference; Railway fills in the private URL) |
+| `PORT` | `8000` (must match the domain's target port below) |
 | `BACKEND_CORS_ORIGINS` | leave for now, set in step 5 |
 | `RATE_LIMIT_PER_MINUTE` | optional, default `10` |
 | `DAILY_ANALYSIS_LIMIT` | optional, default `300` |
@@ -52,7 +53,9 @@ Open the service created in step 1 (rename it **`backend`** in its Settings).
 
 Railway's Postgres URL starts with `postgres://` or `postgresql://` and has no driver suffix. `app/db/url.py` adds `+psycopg` automatically, so paste the reference exactly as shown.
 
-**Settings → Networking → Generate Domain.** Railway gives a URL like `https://backend-production-xxxx.up.railway.app`. Copy it. The app listens on the `PORT` Railway injects (see `backend/start.sh`).
+**Settings → Networking → Generate Domain.** Enter **`8000`** as the target port. Railway gives a URL like `https://backend-production-xxxx.up.railway.app`. Copy it.
+
+The target port is where Railway sends traffic inside the container, so it must be the port the app listens on. `backend/start.sh` listens on `PORT`. If you don't set `PORT`, Railway injects its own value, which may not be 8000. Setting it yourself keeps the two in step.
 
 **Settings → Deploy:**
 - **Healthcheck Path:** `/health`. Railway won't switch traffic to a new deployment until this returns 200, and it keeps checking afterwards.
@@ -67,9 +70,12 @@ Check it works: open `https://<backend-domain>/health`. You should see `{"status
 
 1. **+ New → GitHub Repo →** `efei01/ApprendreAI` again. Rename the new service **`frontend`**.
 2. **Settings → Source → Root Directory:** `/frontend`.
-3. **Variables:** `NEXT_PUBLIC_API_BASE_URL` = `https://<backend-domain>` (https, **no trailing slash**).
-   This value is baked into the JavaScript at **build** time. Railway passes it to the build because `frontend/Dockerfile` declares `ARG NEXT_PUBLIC_API_BASE_URL`. If you change it later, the frontend has to be rebuilt (Railway redeploys when a variable changes).
-4. **Settings → Networking → Generate Domain.** This is the link you'll share.
+3. **Variables:**
+   - `PORT` = `3000` (must match the target port in the next step)
+   - `NEXT_PUBLIC_API_BASE_URL` = `https://<backend-domain>` (https, **no trailing slash**)
+
+   The API URL is baked into the JavaScript at **build** time. Railway passes it to the build because `frontend/Dockerfile` declares `ARG NEXT_PUBLIC_API_BASE_URL`. If you change it later, the frontend has to be rebuilt (Railway redeploys when a variable changes).
+4. **Settings → Networking → Generate Domain.** Enter **`3000`** as the target port. This is the link you'll share.
 
 ## 5. Allow the frontend to call the backend (CORS)
 
@@ -95,6 +101,7 @@ Every push to `main` redeploys. To rebuild only the service whose code changed, 
 |---|---|
 | Browser shows "Could not reach the server" and the console mentions **CORS** | `BACKEND_CORS_ORIGINS` doesn't exactly match the frontend URL (https vs http, trailing slash) |
 | Browser console shows requests going to `localhost:8000` | `NEXT_PUBLIC_API_BASE_URL` was missing when the frontend was built. Set it and redeploy the frontend |
+| Railway shows "Application failed to respond" | The domain's target port doesn't match the service's `PORT` (backend `8000`, frontend `3000`), or the app crashed at startup. The Deploy Logs show the port it is listening on |
 | Backend deploy fails its healthcheck | Check the backend's Deploy Logs. Usually `DATABASE_URL` isn't set to `${{Postgres.DATABASE_URL}}`, or a required variable (`OPENAI_API_KEY`, `OPENAI_MODEL`) is missing, which makes startup fail |
 | "The translation service is unavailable" | OpenAI rejected the call: wrong key, model name not available to your account, or budget exhausted. The backend logs show the OpenAI error type and status |
 | "This demo has reached its daily usage limit" | Working as intended. Raise `DAILY_ANALYSIS_LIMIT` if needed |
