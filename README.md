@@ -1,9 +1,5 @@
 # ApprendreAI
 
-## Disclaimer
-
-The purpose of this project is for me to play around with Claude Code! Please keep this in mind as you explore the repository.
-
 ## Live demo
 
 **Coming soon:** a public link on Railway. Deployment steps are in [docs/deployment.md](docs/deployment.md).
