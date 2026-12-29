@@ -1,6 +1,5 @@
 # macOS
 *.DS_Store
-*.vscode/
 
 # Environment files (contain secrets). Only .env.example is committed.
 .env
@@ -19,3 +18,9 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
+
+# VSCode
+*.vscode/
+
+# Other
+notes.txt
