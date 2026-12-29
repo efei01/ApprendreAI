@@ -1,6 +1,6 @@
 # Deploying ApprendreAI to Railway
 
-The goal is a public site anyone can open, e.g. an interviewer clicking a link in your résumé. The result:
+The goal is a public site anyone can open. The result:
 
 ```text
 https://<frontend>.up.railway.app   Next.js   (Railway service "frontend", root /frontend)
@@ -88,8 +88,6 @@ Then put the frontend link at the top of the README.
 ## Updating the site
 
 Every push to `main` redeploys. To rebuild only the service whose code changed, set **Settings → Source → Watch Paths**: `/backend/**` for the backend and `/frontend/**` for the frontend.
-
-Before an interview, open the site once yourself to confirm it's up.
 
 ## Troubleshooting
 
