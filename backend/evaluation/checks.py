@@ -8,7 +8,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from app.schemas.analysis import AnalysisResult
+from app.schemas.analysis import AnalysisResult, GrammarPoint
 
 # The ranges the prompt asks for. It says "typically", so a count outside the range is
 # a signal to look at, not always a mistake (e.g. for a one-line greeting).
@@ -67,6 +67,16 @@ def check_analysis(result: AnalysisResult) -> CheckResult:
         vocabulary_to_review=[
             v for v in vocabulary if not appears_in(LEADING_ARTICLE.sub("", _normalize(v)), result.translation)
         ],
+    )
+
+
+def breaks_a_rule(point: GrammarPoint, translation: str) -> bool:
+    """True if a grammar point breaks at least one rule: exact quote, short quote, English label, English explanation."""
+    return (
+        not appears_in(point.phrase, translation)
+        or len(point.phrase.split()) > LONG_PHRASE_WORDS
+        or has_french_label(point.concept)
+        or has_french_sentence(point.explanation)
     )
 
 

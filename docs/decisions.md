@@ -99,6 +99,14 @@ Short records of the non-trivial choices, so they can be revisited deliberately 
 **Caveats:** The per-IP counters reset when the backend restarts. Requests that fail validation also count toward the per-IP limit, which is harmless.
 **Migrations:** These still run in `start.sh` on each deploy rather than in Railway's pre-deploy command, so local and deployed startup are identical. That's fine with one replica.
 
+### 10d. Prompt v2 chosen with a small dev/test evaluation
+
+**Decision:** The web app uses `french_analysis_v2`. It was tuned on 16 `dev` passages, frozen, then compared with v1 on 10 `test` passages, 3 runs each. Grammar points breaking a formatting rule fell from 45% to 2% (see README, "Results").
+**Why:** Model outputs vary between runs, so judging a prompt from one or two examples is unreliable. Testing on passages that weren't used for tuning shows whether the improvement carries over.
+**Alternative:** An evaluation framework or hosted service, or an LLM judge from the start.
+**Why not yet:** Code can check these rules for free. A judge is the next step for translation and explanation quality, but its scores have to be checked against a person's first.
+**Known gap:** The `concept` field in `app/schemas/analysis.py` still gives "passé composé" as its example, which disagrees with v2's label style. It was left alone because the schema is sent with every prompt, so changing it would have affected v1 and v2 at once.
+
 ### 11. Unit tests use SQLite and a fake LLM
 
 **Decision:** Tests replace `get_db` with an in-memory SQLite session and `get_llm_service` with a `FakeLLM`, using FastAPI's `dependency_overrides`.

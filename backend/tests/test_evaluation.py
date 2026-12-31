@@ -13,6 +13,7 @@ from app.db.base import Base
 from app.schemas.analysis import AnalysisResult, AnalyzeRequest
 from app.services.llm_service import LLMAnalysis, LLMOutputValidationError
 from evaluation.checks import appears_in, check_analysis, has_french_label, has_french_sentence
+from evaluation.compare import bootstrap_interval, violation_rates
 from evaluation.run import evaluate_all, evaluate_once, load_passages, summarize
 from tests.conftest import FakeLLM
 
@@ -137,3 +138,22 @@ def test_parallel_calls_keep_their_own_metrics(tmp_path: Path) -> None:
     assert [r["passage_id"] for r in rows] == [p["id"] for p in passages] * 2
     assert [r["input_tokens"] for r in rows] == [len(r["english"]) for r in rows]
     assert len({r["model_run_id"] for r in rows}) == len(rows)
+
+
+def test_violation_rates_combine_repeats_per_passage() -> None:
+    def row(passage_id: str, phrases: list[str]) -> dict[str, Any]:
+        return {"passage_id": passage_id, "output": make_result("Je vais au marché.", phrases, []).model_dump()}
+
+    rows = [
+        row("a", ["Je vais"]),
+        row("a", ["Je vais", "au marché", "je suis allé"]),  # the last one is misquoted
+        row("no_grammar", []),
+        {"passage_id": "failed", "output": None},
+    ]
+    assert violation_rates(rows) == {"a": 0.25, "no_grammar": None, "failed": None}
+
+
+def test_bootstrap_interval() -> None:
+    assert bootstrap_interval([-0.5] * 10) == (-0.5, -0.5)
+    low, high = bootstrap_interval([-1.0, 0.0] * 5)
+    assert -1.0 < low < -0.5 < high < 0.0

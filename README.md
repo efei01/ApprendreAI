@@ -210,7 +210,7 @@ One table, `model_runs`, gets one row per LLM call, **including failed calls** (
 | `created_at` | timestamptz | set by the database; indexed |
 | `input_text` | text | the user's English passage |
 | `model_name` | varchar | value of `OPENAI_MODEL` |
-| `prompt_version` | varchar | e.g. `french_analysis_v1`; indexed |
+| `prompt_version` | varchar | e.g. `french_analysis_v2`; indexed |
 | `prompt_hash` | varchar(64), nullable | SHA-256 of the prompt text; detects a prompt edited without a version bump. Null on rows created before migration 0002 |
 | `translation` | text, nullable | null when the run failed |
 | `analysis` | jsonb, nullable | the full validated result (translation + grammar + vocabulary) |
@@ -246,7 +246,7 @@ source .venv/bin/activate   # after the one-time setup shown above
 pytest -v
 ```
 
-The default suite (69 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
+The default suite (71 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
 
 - `test_health.py`: `/health` OK and database-unreachable cases
 - `test_schemas.py`: valid analysis passes; malformed analysis (missing fields, bad CEFR level, wrong types, extra fields, truncated JSON) fails; request validation
@@ -297,13 +297,44 @@ Remove `--dry-run` for the real run, and choose the prompt with `--prompt french
 
 After changing `checks.py`, re-check saved outputs without calling OpenAI by adding `--rescore evaluation/results/<file>.json`.
 
-The web app still uses v1. It switches only when `CURRENT_PROMPT` in `app/prompts/french_analysis.py` changes.
+Compare two saved results files, passage by passage (no OpenAI calls), from `backend/` with the virtual environment active:
+
+```bash
+python -m evaluation.compare evaluation/results/<v1 file>.json evaluation/results/<v2 file>.json
+```
+
+The web app uses `CURRENT_PROMPT` in `app/prompts/french_analysis.py`, currently v2.
 
 Passages marked `dev` are for finding problems and improving the prompt. `test` passages (`--split test`) are only for the final comparison, so a prompt isn't judged on the examples it was tuned on.
 
+### Results: prompt v1 vs v2
+
+v2 was written to fix problems seen in v1's `dev` outputs, then frozen (commit `04f0eee`) before the `test` passages were run. Setup: 10 unseen passages, 3 runs each per prompt, `gpt-6-luna`.
+
+| | v1 | v2 |
+|---|---|---|
+| **Grammar points breaking at least one rule** (mean per passage) | 45% | **2%** |
+| Labels in French | 25 of 85 | 1 of 82 |
+| Quotes over 6 words | 23 of 85 | 1 of 82 |
+| Explanations in French | 1 of 85 | 0 of 82 |
+| Misquoted phrases | 1 of 85 | 0 of 82 |
+| Failed runs | 0 of 30 | 0 of 30 |
+| Cost for 30 runs | $0.0137 | $0.0149 |
+
+Mean change in the first row: **-43 percentage points**, 95% bootstrap interval -57 to -31. Runs are combined per passage first, because repeats of one passage aren't independent samples. One passage ("Hiking.") is left out because v2 gave it no grammar points.
+
+What this does and doesn't show:
+
+- v2 follows the formatting rules much more reliably on new passages, for about 9% more cost. Most of these rules were never stated in v1.
+- It doesn't show that v2's French or explanations are better. Both versions still make occasional factual mistakes that these checks can't see.
+- The sample is small, so the interval is approximate. The French-label check also raised one false alarm per prompt (it flagged *avec* where that was the word being taught).
+
+In `results/`, two earlier `v2_dev` files come from drafts of v2. The final prompt's `prompt_hash` starts with `b09413b546`.
+
 ## Future milestones (not implemented)
 
-- **Model and prompt comparison:** use the evaluation above to compare a second prompt version, then models; add an LLM judge for language quality
+- **LLM judge:** score translation and explanation quality, which the automatic checks above can't
+- **Model comparison:** weigh quality against cost and speed with the same evaluation
 - **RAG:** a French grammar knowledge base to ground explanations
 - **Deep-learning experiments:** PyTorch / Hugging Face models
 - **Personalization:** user profiles, learning history, tailored exercises

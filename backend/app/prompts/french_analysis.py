@@ -72,4 +72,4 @@ Respond using the required structured format.
 )
 
 # The prompt the web app uses.
-CURRENT_PROMPT = FRENCH_ANALYSIS_V1
+CURRENT_PROMPT = FRENCH_ANALYSIS_V2

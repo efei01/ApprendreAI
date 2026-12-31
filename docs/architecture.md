@@ -41,7 +41,7 @@ The three boxes you run yourself (frontend, backend, db) are separate **Docker c
    client.responses.parse(model=..., instructions=self.prompt.instructions,
                           input=self.prompt.build_user_input(text), text_format=AnalysisResult)
    ```
-   The prompt is a `Prompt` object (`backend/app/prompts/prompt.py`) handed to `FrenchAnalysisLLM` in `dependencies.py`. The app uses `CURRENT_PROMPT` from `backend/app/prompts/french_analysis.py`, currently `french_analysis_v1`. `text_format=AnalysisResult` makes the SDK send our Pydantic model to OpenAI as a **strict JSON schema** (Structured Outputs), so the model has to reply with JSON of exactly that shape.
+   The prompt is a `Prompt` object (`backend/app/prompts/prompt.py`) handed to `FrenchAnalysisLLM` in `dependencies.py`. The app uses `CURRENT_PROMPT` from `backend/app/prompts/french_analysis.py`, currently `french_analysis_v2`. `text_format=AnalysisResult` makes the SDK send our Pydantic model to OpenAI as a **strict JSON schema** (Structured Outputs), so the model has to reply with JSON of exactly that shape.
 
 7. **Pydantic validates the LLM response.** The SDK parses the reply into an `AnalysisResult`, running all the same checks (required fields, `level` must be A1–C2, no extra fields). If parsing fails, or the model refused (no parsed output), `llm_service.py` raises `LLMOutputValidationError`. If the HTTP call itself fails (bad key, timeout, rate limit), it raises `LLMProviderError`.
 

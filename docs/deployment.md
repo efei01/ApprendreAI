@@ -86,7 +86,7 @@ To keep testing locally against the deployed backend, add your local origin too,
 ## 6. Verify end to end
 
 1. Open `https://<frontend-domain>`, enter a passage, click **Analyze**. The translation, grammar and vocabulary should appear.
-2. In Railway, open **Postgres → Data**. `model_runs` should have a new row with `success = true`, your model name, `french_analysis_v1`, token counts and a `prompt_hash`.
+2. In Railway, open **Postgres → Data**. `model_runs` should have a new row with `success = true`, your model name, `french_analysis_v2`, token counts and a `prompt_hash`.
 3. Click Analyze more than 10 times within a minute. You should see "You're sending requests too quickly..."
 
 Then put the frontend link at the top of the README.

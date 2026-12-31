@@ -1,6 +1,6 @@
 import dataclasses
 
-from app.prompts.french_analysis import CURRENT_PROMPT, FRENCH_ANALYSIS_V1
+from app.prompts.french_analysis import CURRENT_PROMPT, FRENCH_ANALYSIS_V1, FRENCH_ANALYSIS_V2
 from app.prompts.prompt import Prompt
 
 
@@ -26,4 +26,4 @@ def test_hash_ignores_version_label() -> None:
 
 
 def test_app_uses_v1() -> None:
-    assert CURRENT_PROMPT is FRENCH_ANALYSIS_V1
+    assert CURRENT_PROMPT is FRENCH_ANALYSIS_V2
