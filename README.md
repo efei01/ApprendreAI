@@ -246,7 +246,7 @@ source .venv/bin/activate   # after the one-time setup shown above
 pytest -v
 ```
 
-The default suite (49 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
+The default suite (69 tests) runs in under a second, needs no Docker, and **never calls OpenAI**:
 
 - `test_health.py`: `/health` OK and database-unreachable cases
 - `test_schemas.py`: valid analysis passes; malformed analysis (missing fields, bad CEFR level, wrong types, extra fields, truncated JSON) fails; request validation
@@ -255,6 +255,7 @@ The default suite (49 tests) runs in under a second, needs no Docker, and **neve
 - `test_prompt.py`: prompt formatting and hash behavior
 - `test_limits_sync.py`: the frontend's `MAX_INPUT_CHARS` (`frontend/src/lib/limits.ts`) equals the backend's
 - `test_usage_limits.py`: per-IP rate limiter (incl. `X-Real-IP`), daily cap, 429 responses that never reach the LLM
+- `test_evaluation.py`: the evaluation checks and runner, with a fake LLM
 - `test_pricing.py`, `test_config.py`: cost estimate and settings parsing
 
 Tests use in-memory SQLite instead of PostgreSQL to stay fast and dependency-free.
@@ -273,9 +274,36 @@ The OpenAI key is not needed in your shell: the backend container already has it
 
 **Not yet covered:** frontend tests.
 
+## Evaluation
+
+`backend/evaluation/` runs a prompt over a fixed set of learner passages (`passages.json`) and scores the outputs with code (`checks.py`):
+
+- **Misquoted grammar phrases:** the prompt says to quote the translation exactly, so a phrase that isn't in it is an error
+- **Style rules added in v2:** grammar labels in English (French term only in brackets), explanations entirely in English, quotes of at most 6 words. Language is detected with word lists, so treat these as rough counts
+- **Counts:** 2-5 grammar points and 4-10 vocabulary items, the prompt's "typical" ranges
+- **Vocabulary to review:** items not found word for word. Dictionary forms are allowed (*aller* for *vais*), so a person has to decide
+- **Failures, latency, tokens and cost**
+
+It does **not** measure whether the French is correct or the explanations are good.
+
+From the repo root, check the plan first (no OpenAI calls):
+
+```bash
+docker compose up --build -d
+docker compose run --rm -v "$PWD/backend/evaluation:/app/evaluation" backend python -m evaluation.run --dry-run
+```
+
+Remove `--dry-run` for the real run, and choose the prompt with `--prompt french_analysis_v1` or `--prompt french_analysis_v2`: **one billed OpenAI call per passage per repeat** (`--repeats`, default 1). Full outputs go to `backend/evaluation/results/`, and each call is also saved in the local `model_runs` table.
+
+After changing `checks.py`, re-check saved outputs without calling OpenAI by adding `--rescore evaluation/results/<file>.json`.
+
+The web app still uses v1. It switches only when `CURRENT_PROMPT` in `app/prompts/french_analysis.py` changes.
+
+Passages marked `dev` are for finding problems and improving the prompt. `test` passages (`--split test`) are only for the final comparison, so a prompt isn't judged on the examples it was tuned on.
+
 ## Future milestones (not implemented)
 
-- **Model and prompt evaluation:** compare prompt versions and models using the `model_runs` data
+- **Model and prompt comparison:** use the evaluation above to compare a second prompt version, then models; add an LLM judge for language quality
 - **RAG:** a French grammar knowledge base to ground explanations
 - **Deep-learning experiments:** PyTorch / Hugging Face models
 - **Personalization:** user profiles, learning history, tailored exercises

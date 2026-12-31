@@ -1,0 +1,872 @@
+{
+  "started_at": "2026-12-30T22:29:58+00:00",
+  "model": "gpt-6-luna",
+  "prompt_version": "french_analysis_v1",
+  "prompt_hash": "a1602e49f4944966c2f22f02868284a190d2ad7ec621713b962cde4cd9152d47",
+  "split": "dev",
+  "repeats": 1,
+  "summary": {
+    "runs": 10,
+    "failed_runs": 0,
+    "grammar_phrases": 35,
+    "misquoted_grammar_phrases": 1,
+    "runs_with_a_misquote": 1,
+    "grammar_count_out_of_range": 0,
+    "vocabulary_count_out_of_range": 0,
+    "vocabulary_items": 66,
+    "vocabulary_to_review": 27,
+    "median_latency_ms": 5859.5,
+    "input_tokens": 6536,
+    "output_tokens": 9246,
+    "estimated_cost_usd": 0.005277
+  },
+  "rows": [
+    {
+      "passage_id": "self_introduction",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 7,
+      "latency_ms": 5389,
+      "input_tokens": 624,
+      "output_tokens": 671,
+      "estimated_cost": 0.000398,
+      "checks": {
+        "grammar_count": 3,
+        "vocabulary_count": 6,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": []
+      },
+      "english": "My name is John Smith. I am a 20-year-old university student studying political science. I enjoy cooking, going to the gym, and spending time with friends.",
+      "output": {
+        "translation": "Je m'appelle John Smith. J'ai 20 ans et je suis étudiant en sciences politiques à l'université. J'aime cuisiner, aller à la salle de sport et passer du temps avec mes amis.",
+        "grammar_points": [
+          {
+            "phrase": "J'ai 20 ans",
+            "concept": "Exprimer l’âge avec avoir",
+            "explanation": "En français, on utilise avoir pour dire son âge. Literally, the phrase means “I have 20 years.”",
+            "level": "A1"
+          },
+          {
+            "phrase": "je suis étudiant en sciences politiques à l'université",
+            "concept": "Présent du verbe être",
+            "explanation": "The present form suis means “am.” Use être to say what someone is, such as their role or profession.",
+            "level": "A1"
+          },
+          {
+            "phrase": "J'aime cuisiner, aller à la salle de sport et passer du temps avec mes amis",
+            "concept": "Aimer + infinitif",
+            "explanation": "Aimer can be followed by an infinitive verb to say what you like doing. Here, the infinitives cuisiner, aller, and passer list activities.",
+            "level": "A2"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "Je m'appelle",
+            "english": "My name is",
+            "level": "A1"
+          },
+          {
+            "french": "étudiant",
+            "english": "student",
+            "level": "A1"
+          },
+          {
+            "french": "les sciences politiques",
+            "english": "political science",
+            "level": "B1"
+          },
+          {
+            "french": "cuisiner",
+            "english": "to cook",
+            "level": "A1"
+          },
+          {
+            "french": "la salle de sport",
+            "english": "the gym",
+            "level": "A2"
+          },
+          {
+            "french": "passer du temps",
+            "english": "to spend time",
+            "level": "A2"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "greeting",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 8,
+      "latency_ms": 5777,
+      "input_tokens": 597,
+      "output_tokens": 547,
+      "estimated_cost": 0.000333,
+      "checks": {
+        "grammar_count": 2,
+        "vocabulary_count": 4,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": [
+          "faire connaissance"
+        ]
+      },
+      "english": "Hello, nice to meet you!",
+      "output": {
+        "translation": "Bonjour, enchanté(e) de faire votre connaissance !",
+        "grammar_points": [
+          {
+            "phrase": "enchanté(e)",
+            "concept": "Adjective agreement",
+            "explanation": "The ending changes to match the speaker: a man says « enchanté », and a woman says « enchantée ».",
+            "level": "A1"
+          },
+          {
+            "phrase": "de faire votre connaissance",
+            "concept": "de + infinitive",
+            "explanation": "After « enchanté(e) », use « de » followed by the infinitive « faire ». The phrase « faire connaissance » means to meet or get to know someone.",
+            "level": "A2"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "Bonjour",
+            "english": "Hello; good morning",
+            "level": "A1"
+          },
+          {
+            "french": "enchanté(e)",
+            "english": "pleased to meet you",
+            "level": "A1"
+          },
+          {
+            "french": "faire connaissance",
+            "english": "to meet someone; to get to know someone",
+            "level": "A2"
+          },
+          {
+            "french": "votre",
+            "english": "your (formal or plural)",
+            "level": "A1"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "pancake_recipe",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 13,
+      "latency_ms": 12601,
+      "input_tokens": 798,
+      "output_tokens": 1873,
+      "estimated_cost": 0.001016,
+      "checks": {
+        "grammar_count": 4,
+        "vocabulary_count": 8,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": [
+          "creuser un puits",
+          "incorporé",
+          "un grumeau",
+          "une cuillerée de pâte"
+        ]
+      },
+      "english": "Here is a recipe for pancakes. The ingredients are flour, sugar, salt, baking powder, eggs, milk, and melted butter. You also need a mixing bowl, spatula, large spoon, plate, pan, and stove. First, put the dry ingredients in the mixing bowl and dig a well in the center. Place the eggs in the well, then stir the mixture with the spatula until the ingredients are mixed uniformly. After, gradually add the milk and melted butter and continue stirring until all the ingredients are once again mixed uniformly. In particular, you want to break up any large clumps in the mixture. Turn the stove up to medium heat and let the pan heat up. If food tends to stick to your pan, add a thin layer of oil. Using the large spoon, place spoonfuls of the mixture into the heated pan. When the bottom of the pancake begins to firm and turn brown, flip it. Let it cook for another minute before taking it out of the pan and placing it on the plate.",
+      "output": {
+        "translation": "Voici une recette de pancakes. Il vous faut de la farine, du sucre, du sel, de la levure chimique, des œufs, du lait et du beurre fondu. Il vous faut également un saladier, une spatule, une grande cuillère, une assiette, une poêle et une plaque de cuisson. Pour commencer, mettez les ingrédients secs dans le saladier et creusez un puits au centre. Cassez les œufs dans le puits, puis mélangez le tout avec la spatule jusqu'à ce que les ingrédients soient bien incorporés. Ensuite, ajoutez progressivement le lait et le beurre fondu et continuez à mélanger jusqu'à ce que tous les ingrédients soient de nouveau bien incorporés. Veillez notamment à défaire les gros grumeaux. Réglez la plaque de cuisson sur feu moyen, puis laissez chauffer la poêle. Si les aliments ont tendance à accrocher à votre poêle, ajoutez-y une fine couche d'huile. À l'aide de la grande cuillère, versez des cuillerées de pâte dans la poêle chaude. Lorsque le dessous du pancake commence à prendre et à dorer, retournez-le. Laissez-le cuire encore une minute avant de le retirer de la poêle et de le poser dans l'assiette.",
+        "grammar_points": [
+          {
+            "phrase": "Il vous faut de la farine",
+            "concept": "Il faut + nom",
+            "explanation": "This expression means “you need” or “it takes.” Here, il vous faut introduces the ingredients and equipment needed for the recipe.",
+            "level": "A2"
+          },
+          {
+            "phrase": "mettez les ingrédients secs dans le saladier",
+            "concept": "L’impératif",
+            "explanation": "The imperative is used to give instructions or commands. Here, mettez tells the reader what to do.",
+            "level": "A2"
+          },
+          {
+            "phrase": "jusqu'à ce que les ingrédients soient bien incorporés",
+            "concept": "Subjunctive after jusqu’à ce que",
+            "explanation": "After jusqu’à ce que (“until”), French uses the subjunctive. So soient is the subjunctive form of être.",
+            "level": "B1"
+          },
+          {
+            "phrase": "avant de le retirer de la poêle",
+            "concept": "Avant de + infinitive",
+            "explanation": "Use avant de followed by an infinitive to say “before doing” something. The pronoun le refers to the pancake.",
+            "level": "A2"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "la levure chimique",
+            "english": "baking powder",
+            "level": "A2"
+          },
+          {
+            "french": "un saladier",
+            "english": "a mixing bowl",
+            "level": "A2"
+          },
+          {
+            "french": "creuser un puits",
+            "english": "to make a well",
+            "level": "B1"
+          },
+          {
+            "french": "incorporé",
+            "english": "mixed in; combined",
+            "level": "B1"
+          },
+          {
+            "french": "un grumeau",
+            "english": "a lump in a mixture",
+            "level": "B1"
+          },
+          {
+            "french": "accrocher",
+            "english": "to stick (to a pan)",
+            "level": "B1"
+          },
+          {
+            "french": "une cuillerée de pâte",
+            "english": "a spoonful of batter",
+            "level": "B1"
+          },
+          {
+            "french": "dorer",
+            "english": "to brown; to turn golden",
+            "level": "B1"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "toronto_trip",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 9,
+      "latency_ms": 8043,
+      "input_tokens": 661,
+      "output_tokens": 988,
+      "estimated_cost": 0.00056,
+      "checks": {
+        "grammar_count": 4,
+        "vocabulary_count": 7,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": [
+          "rester",
+          "se promener",
+          "prendre des photos",
+          "prendre la voiture"
+        ]
+      },
+      "english": "When I was little, I visited Toronto with my family. We stayed there for two days. On the first day, we walked around downtown, took photos of the CN tower, and took a boat to Ward's Island. On the second day, we ate breakfast at Sunset Grill and drove out to Niagara Falls. This trip was a lot of fun!",
+      "output": {
+        "translation": "Quand j'étais enfant, nous avons visité Toronto en famille. Nous y sommes restés deux jours. Le premier jour, nous nous sommes promenés dans le centre-ville, nous avons pris des photos de la tour CN et nous avons pris un bateau pour aller à l'île Ward. Le deuxième jour, nous avons pris le petit-déjeuner au Sunset Grill, puis nous avons pris la voiture pour aller aux chutes du Niagara. Ce voyage était vraiment très amusant !",
+        "grammar_points": [
+          {
+            "phrase": "Quand j'étais enfant",
+            "concept": "Imparfait pour parler d'une situation passée",
+            "explanation": "The imparfait « j'étais » describes a past situation or background detail—in this case, how old you were when the trip happened.",
+            "level": "A2"
+          },
+          {
+            "phrase": "nous avons visité Toronto",
+            "concept": "Passé composé",
+            "explanation": "The passé composé is used for a completed event in the past. It is formed here with « avons » and the past participle « visité ».",
+            "level": "A2"
+          },
+          {
+            "phrase": "pour aller à l'île Ward",
+            "concept": "« pour » + infinitive to express purpose",
+            "explanation": "Use « pour » followed by an infinitive to say what someone does something for. Here, the boat ride was a way to get to Ward's Island.",
+            "level": "A2"
+          },
+          {
+            "phrase": "aux chutes du Niagara",
+            "concept": "Contraction of « à » and « les »",
+            "explanation": "« Aux » is the contraction of « à » + « les ». It means « to the» or « at the» before a plural noun.",
+            "level": "A1"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "enfant",
+            "english": "child",
+            "level": "A1"
+          },
+          {
+            "french": "rester",
+            "english": "to stay",
+            "level": "A1"
+          },
+          {
+            "french": "se promener",
+            "english": "to walk around; to go for a stroll",
+            "level": "A2"
+          },
+          {
+            "french": "centre-ville",
+            "english": "downtown; city centre",
+            "level": "A2"
+          },
+          {
+            "french": "prendre des photos",
+            "english": "to take photos",
+            "level": "A1"
+          },
+          {
+            "french": "prendre la voiture",
+            "english": "to go by car; to drive",
+            "level": "A2"
+          },
+          {
+            "french": "chutes",
+            "english": "waterfalls",
+            "level": "A2"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "cafe_order",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 6,
+      "latency_ms": 4989,
+      "input_tokens": 612,
+      "output_tokens": 601,
+      "estimated_cost": 0.000362,
+      "checks": {
+        "grammar_count": 2,
+        "vocabulary_count": 5,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": []
+      },
+      "english": "Can we have a table for two please? I'll have a croissant and she'll have a cup of coffee.",
+      "output": {
+        "translation": "Est-ce qu'on pourrait avoir une table pour deux, s'il vous plaît ? Je vais prendre un croissant et elle va prendre une tasse de café.",
+        "grammar_points": [
+          {
+            "phrase": "Est-ce qu'on pourrait avoir",
+            "concept": "Polite request with the conditional",
+            "explanation": "« Pourrait » is the conditional form of « pouvoir » (to be able to). It makes the request sound more polite than a direct question.",
+            "level": "B1"
+          },
+          {
+            "phrase": "Je vais prendre",
+            "concept": "Futur proche",
+            "explanation": "« Aller » followed by an infinitive is used to talk about something you intend to do soon. Here, it is a natural way to say what you would like to order.",
+            "level": "A2"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "une table pour deux",
+            "english": "a table for two",
+            "level": "A1"
+          },
+          {
+            "french": "s'il vous plaît",
+            "english": "please",
+            "level": "A1"
+          },
+          {
+            "french": "prendre",
+            "english": "to have; to order",
+            "level": "A1"
+          },
+          {
+            "french": "un croissant",
+            "english": "a croissant",
+            "level": "A1"
+          },
+          {
+            "french": "une tasse de café",
+            "english": "a cup of coffee",
+            "level": "A1"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "morning_routine",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 11,
+      "latency_ms": 6151,
+      "input_tokens": 662,
+      "output_tokens": 957,
+      "estimated_cost": 0.000545,
+      "checks": {
+        "grammar_count": 4,
+        "vocabulary_count": 9,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [
+          "En général, ... D'abord, ... Ensuite, ... Enfin, ..."
+        ],
+        "vocabulary_to_review": [
+          "se réveiller",
+          "se brosser les dents",
+          "s'habiller",
+          "prendre le métro",
+          "arriver au travail"
+        ]
+      },
+      "english": "The following is my morning routine. Typically, I wake up at 7:30 am. First, I take a quick shower, brush my teeth, and get dressed. Then, I have toast with jam and a small cup of tea for breakfast. Finally, I leave my apartment, get on the subway, and arrive at work at 9 am.",
+      "output": {
+        "translation": "Voici ma routine du matin. En général, je me réveille à 7 h 30. D'abord, je prends une douche rapide, je me brosse les dents et je m'habille. Ensuite, je prends du pain grillé avec de la confiture et une petite tasse de thé au petit-déjeuner. Enfin, je sors de mon appartement, je prends le métro et j'arrive au travail à 9 heures.",
+        "grammar_points": [
+          {
+            "phrase": "je me réveille",
+            "concept": "Verbes pronominaux au présent",
+            "explanation": "The verb « se réveiller » is used with « me » when the subject is « je ». In the present tense, it means “I wake up.”",
+            "level": "A1"
+          },
+          {
+            "phrase": "je me brosse les dents",
+            "concept": "Verbes pronominaux et parties du corps",
+            "explanation": "French often uses a pronominal verb for actions you do to yourself. Notice that French uses « les dents » (“the teeth”), not “my teeth.”",
+            "level": "A2"
+          },
+          {
+            "phrase": "je prends du pain grillé avec de la confiture",
+            "concept": "Articles partitifs",
+            "explanation": "« Du » and « de la » are used for an unspecified amount of food. Here they mean some toast and some jam.",
+            "level": "A2"
+          },
+          {
+            "phrase": "En général, ... D'abord, ... Ensuite, ... Enfin, ...",
+            "concept": "Mots pour organiser les étapes",
+            "explanation": "These expressions mean “generally,” “first,” “then,” and “finally.” They help make a routine or sequence easy to follow.",
+            "level": "A1"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "une routine du matin",
+            "english": "a morning routine",
+            "level": "A1"
+          },
+          {
+            "french": "se réveiller",
+            "english": "to wake up",
+            "level": "A1"
+          },
+          {
+            "french": "une douche rapide",
+            "english": "a quick shower",
+            "level": "A1"
+          },
+          {
+            "french": "se brosser les dents",
+            "english": "to brush one’s teeth",
+            "level": "A1"
+          },
+          {
+            "french": "s'habiller",
+            "english": "to get dressed",
+            "level": "A1"
+          },
+          {
+            "french": "du pain grillé",
+            "english": "toast",
+            "level": "A2"
+          },
+          {
+            "french": "la confiture",
+            "english": "jam",
+            "level": "A1"
+          },
+          {
+            "french": "prendre le métro",
+            "english": "to take the subway",
+            "level": "A1"
+          },
+          {
+            "french": "arriver au travail",
+            "english": "to arrive at work",
+            "level": "A1"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "roommate_complaint",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 10,
+      "latency_ms": 5415,
+      "input_tokens": 640,
+      "output_tokens": 798,
+      "estimated_cost": 0.000463,
+      "checks": {
+        "grammar_count": 4,
+        "vocabulary_count": 6,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": [
+          "faire la vaisselle",
+          "sortir les poubelles",
+          "laisser traîner"
+        ]
+      },
+      "english": "My roommate is terrible! She never washes the dishes, takes out the trash, or cleans the bathroom. It's always me who does the chores! Also, she leaves her dirty clothes everywhere. It really gets on my nerves! What should I do?",
+      "output": {
+        "translation": "Ma colocataire est insupportable ! Elle ne fait jamais la vaisselle, ne sort jamais les poubelles et ne nettoie jamais la salle de bains. C'est toujours moi qui fais les tâches ménagères ! En plus, elle laisse traîner ses vêtements sales partout. Ça m'énerve vraiment ! Qu'est-ce que je devrais faire ?",
+        "grammar_points": [
+          {
+            "phrase": "Elle ne fait jamais la vaisselle",
+            "concept": "ne... jamais",
+            "explanation": "This means “never.” In French, ne and jamais go around the verb: ne before it and jamais after it.",
+            "level": "A2"
+          },
+          {
+            "phrase": "C'est toujours moi qui fais les tâches ménagères",
+            "concept": "Emphasis with « c'est... qui »",
+            "explanation": "This structure emphasizes who does something. Here, it highlights that I am the one who does the chores. The verb agrees with moi, so it is fais.",
+            "level": "B1"
+          },
+          {
+            "phrase": "elle laisse traîner ses vêtements sales partout",
+            "concept": "Laisser + infinitive",
+            "explanation": "Laisser followed by another verb can mean to let or leave something in a state. Traîner means to be left lying around here.",
+            "level": "B1"
+          },
+          {
+            "phrase": "Qu'est-ce que je devrais faire ?",
+            "concept": "Conditional for giving or asking for advice",
+            "explanation": "Devrais is the conditional form of devoir (to have to). In this question, it means “should I” and makes the request for advice sound natural.",
+            "level": "B1"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "une colocataire",
+            "english": "a female roommate",
+            "level": "A2"
+          },
+          {
+            "french": "faire la vaisselle",
+            "english": "to do the dishes",
+            "level": "A2"
+          },
+          {
+            "french": "sortir les poubelles",
+            "english": "to take out the trash",
+            "level": "A2"
+          },
+          {
+            "french": "les tâches ménagères",
+            "english": "household chores",
+            "level": "B1"
+          },
+          {
+            "french": "laisser traîner",
+            "english": "to leave lying around",
+            "level": "B1"
+          },
+          {
+            "french": "Ça m'énerve",
+            "english": "It annoys me",
+            "level": "A2"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "environment",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 12,
+      "latency_ms": 5942,
+      "input_tokens": 648,
+      "output_tokens": 961,
+      "estimated_cost": 0.000545,
+      "checks": {
+        "grammar_count": 4,
+        "vocabulary_count": 8,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": [
+          "faire les courses",
+          "ramasser des déchets"
+        ]
+      },
+      "english": "Environmental sustainability is very important to us. We do a lot to contribute. We always make sure to recycle things when possible. When we go grocery shopping, we bring our own shopping bags. Occasionally, we even pick up trash at the beach. What do you do to protect the environment?",
+      "output": {
+        "translation": "La préservation de l’environnement est très importante pour nous. Nous faisons beaucoup pour y contribuer. Nous veillons toujours à recycler les objets quand c’est possible. Quand nous faisons les courses, nous apportons nos propres sacs de courses. De temps en temps, nous ramassons même des déchets sur la plage. Et vous, que faites-vous pour protéger l’environnement ?",
+        "grammar_points": [
+          {
+            "phrase": "pour y contribuer",
+            "concept": "The pronoun « y »",
+            "explanation": "« Y » replaces a phrase introduced by « à » or refers to a place or idea already mentioned. Here, it means “to contribute to it,” referring to protecting the environment.",
+            "level": "B1"
+          },
+          {
+            "phrase": "Nous veillons toujours à recycler",
+            "concept": "« Veiller à » + infinitive",
+            "explanation": "Use « veiller à » followed by an infinitive to say that you make sure to do something.",
+            "level": "B1"
+          },
+          {
+            "phrase": "Quand nous faisons les courses",
+            "concept": "Present tense after « quand »",
+            "explanation": "The present tense describes a regular action here: “When we go grocery shopping.” « Faire les courses » is the usual French expression for grocery shopping.",
+            "level": "A2"
+          },
+          {
+            "phrase": "que faites-vous",
+            "concept": "Inversion in questions",
+            "explanation": "In this more formal question, the verb « faites » comes before « vous », with a hyphen between them.",
+            "level": "B1"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "la préservation de l’environnement",
+            "english": "environmental preservation",
+            "level": "B1"
+          },
+          {
+            "french": "contribuer",
+            "english": "to contribute",
+            "level": "B1"
+          },
+          {
+            "french": "recycler",
+            "english": "to recycle",
+            "level": "A2"
+          },
+          {
+            "french": "faire les courses",
+            "english": "to go grocery shopping",
+            "level": "A2"
+          },
+          {
+            "french": "nos propres sacs de courses",
+            "english": "our own shopping bags",
+            "level": "A2"
+          },
+          {
+            "french": "de temps en temps",
+            "english": "occasionally; from time to time",
+            "level": "A2"
+          },
+          {
+            "french": "ramasser des déchets",
+            "english": "to pick up trash",
+            "level": "A2"
+          },
+          {
+            "french": "protéger",
+            "english": "to protect",
+            "level": "A2"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "future_career",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 14,
+      "latency_ms": 5173,
+      "input_tokens": 627,
+      "output_tokens": 792,
+      "estimated_cost": 0.000459,
+      "checks": {
+        "grammar_count": 4,
+        "vocabulary_count": 7,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": [
+          "permettre d'aider",
+          "faire du bénévolat",
+          "un hôpital"
+        ]
+      },
+      "english": "In the future, I want to become a doctor. It is a lucrative career in which I can help people. To prepare, I will study biology in college and volunteer in hospitals.",
+      "output": {
+        "translation": "À l'avenir, je veux devenir médecin. C'est un métier bien rémunéré qui me permettra d'aider les gens. Pour m'y préparer, j'étudierai la biologie à l'université et je ferai du bénévolat dans des hôpitaux.",
+        "grammar_points": [
+          {
+            "phrase": "je veux devenir médecin",
+            "concept": "Vouloir + infinitif",
+            "explanation": "After « vouloir » (to want), use the infinitive form of the next verb. Here, « devenir » means “to become.”",
+            "level": "A1"
+          },
+          {
+            "phrase": "un métier bien rémunéré qui me permettra d'aider les gens",
+            "concept": "Relative clause with « qui »",
+            "explanation": "« Qui » means “that” or “which” here. It introduces extra information about « un métier »; it is the subject of the verb « permettra ».",
+            "level": "B1"
+          },
+          {
+            "phrase": "j'étudierai la biologie",
+            "concept": "Futur simple",
+            "explanation": "The futur simple is used to talk about future actions. « J'étudierai » means “I will study.”",
+            "level": "B1"
+          },
+          {
+            "phrase": "Pour m'y préparer",
+            "concept": "« Pour » + infinitive to express purpose",
+            "explanation": "« Pour » followed by an infinitive means “in order to.” Here, « m'y préparer » means “to prepare for it,” with « y » referring to becoming a doctor.",
+            "level": "B1"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "à l'avenir",
+            "english": "in the future",
+            "level": "A2"
+          },
+          {
+            "french": "devenir médecin",
+            "english": "to become a doctor",
+            "level": "A2"
+          },
+          {
+            "french": "bien rémunéré",
+            "english": "well-paid",
+            "level": "B1"
+          },
+          {
+            "french": "permettre d'aider",
+            "english": "to make it possible to help",
+            "level": "B1"
+          },
+          {
+            "french": "la biologie",
+            "english": "biology",
+            "level": "A2"
+          },
+          {
+            "french": "faire du bénévolat",
+            "english": "to volunteer",
+            "level": "B1"
+          },
+          {
+            "french": "un hôpital",
+            "english": "a hospital",
+            "level": "A1"
+          }
+        ]
+      }
+    },
+    {
+      "passage_id": "family",
+      "repeat": 1,
+      "success": true,
+      "error_type": null,
+      "model_run_id": 15,
+      "latency_ms": 6982,
+      "input_tokens": 667,
+      "output_tokens": 1058,
+      "estimated_cost": 0.000596,
+      "checks": {
+        "grammar_count": 4,
+        "vocabulary_count": 6,
+        "grammar_count_ok": true,
+        "vocabulary_count_ok": true,
+        "misquoted_grammar_phrases": [],
+        "vocabulary_to_review": [
+          "être originaire de",
+          "grandir",
+          "se rencontrer",
+          "déménager",
+          "rendre visite à quelqu’un"
+        ]
+      },
+      "english": "Both of my parents are from France. My father grew up in Paris and my mother grew up in Lyon. They met during college in France and moved here to the United States in 2000 for work. Now, we live in New York City. I have an older sister and a younger brother. All of our relatives still live in France. We will visit them next summer!",
+      "output": {
+        "translation": "Mes deux parents sont originaires de France. Mon père a grandi à Paris et ma mère à Lyon. Ils se sont rencontrés à l’université en France et ont déménagé ici, aux États-Unis, en 2000 pour le travail. Aujourd’hui, nous vivons à New York. J’ai une sœur aînée et un frère cadet. Tous nos proches vivent encore en France. Nous leur rendrons visite l’été prochain !",
+        "grammar_points": [
+          {
+            "phrase": "Ils se sont rencontrés",
+            "concept": "Passé composé avec un verbe pronominal",
+            "explanation": "This is used for a completed event in the past. The verb is pronominal, so it includes se; with ils, the past participle ends in -s.",
+            "level": "A2"
+          },
+          {
+            "phrase": "ont déménagé",
+            "concept": "Passé composé with avoir",
+            "explanation": "The passé composé describes a completed past action. It is formed here with the present-tense form ont and the past participle déménagé.",
+            "level": "A2"
+          },
+          {
+            "phrase": "Nous leur rendrons visite",
+            "concept": "Futur simple and the pronoun leur",
+            "explanation": "Rendrons is the future form of rendre. Leur means “to them” and comes before the verb phrase; it refers to the relatives.",
+            "level": "B1"
+          },
+          {
+            "phrase": "une sœur aînée et un frère cadet",
+            "concept": "Adjectives for older and younger siblings",
+            "explanation": "Aîné(e) means “older” and cadet(te) means “younger” when talking about siblings. These adjectives usually come after the noun.",
+            "level": "A2"
+          }
+        ],
+        "vocabulary": [
+          {
+            "french": "être originaire de",
+            "english": "to be from; to come from",
+            "level": "A2"
+          },
+          {
+            "french": "grandir",
+            "english": "to grow up",
+            "level": "A2"
+          },
+          {
+            "french": "se rencontrer",
+            "english": "to meet each other",
+            "level": "A2"
+          },
+          {
+            "french": "déménager",
+            "english": "to move house; to relocate",
+            "level": "A2"
+          },
+          {
+            "french": "les proches",
+            "english": "relatives; people close to you",
+            "level": "B1"
+          },
+          {
+            "french": "rendre visite à quelqu’un",
+            "english": "to visit someone",
+            "level": "B1"
+          }
+        ]
+      }
+    }
+  ]
+}
